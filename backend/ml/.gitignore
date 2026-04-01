@@ -1,0 +1,5 @@
+serviceAccountKey.json
+venv/
+*.pkl
+__pycache__/
+db.sqlite3
