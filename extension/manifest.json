@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Imposter — Fake Profile Detector",
+  "version": "2.0",
+  "description": "Detect fake social media profiles using ML — supports Instagram, Twitter/X, Facebook, LinkedIn",
+  "permissions": ["activeTab", "tabs"],
+  "host_permissions": [
+    "https://socialmediadeatils.onrender.com/*",
+    "https://fake-profile-detect-api.onrender.com/*",
+    "https://imposter-r3q6.onrender.com/*",
+    "http://localhost:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16":  "assets/image1.png",
+      "48":  "assets/image1.png",
+      "128": "assets/image1.png"
+    }
+  }
+}

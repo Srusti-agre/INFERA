@@ -1,0 +1,10 @@
+# Sensitive files
+backend/serviceAccountKey.json
+backend/venv/
+backend/db.sqlite3
+backend/__pycache__/
+backend/staticfiles/
+backend/static/
+*.pkl
+*.pyc
+.env

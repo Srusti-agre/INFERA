@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Imposter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="shell">
+
+    <!-- Header -->
+    <header class="hdr">
+      <div class="hdr-logo">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="9" stroke="#00e5b0" stroke-width="1.5"/>
+          <path d="M6 10.5L8.8 13.5L14 7" stroke="#00e5b0" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>IMPOSTER</span>
+      </div>
+      <div class="hdr-dot" id="hdr-dot"></div>
+    </header>
+
+    <!-- Platform info zone -->
+    <div class="info-zone" id="current-site">
+      <div class="info-scanning">
+        <div class="scan-ring"></div>
+        <span>Scanning page…</span>
+      </div>
+    </div>
+
+    <!-- Analyse button -->
+    <button id="fetch-button" disabled>
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M5 7H9M7 5L9 7L7 9" stroke="currentColor" stroke-width="1.4"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Analyse Profile
+    </button>
+
+    <!-- Status -->
+    <div id="status" class="status-msg" style="display:none"></div>
+
+    <!-- Results -->
+    <div id="results"></div>
+
+    <!-- Footer -->
+    <footer class="ftr">
+      <a href="https://imposter-r3q6.onrender.com" target="_blank">
+        Full dashboard ↗
+      </a>
+    </footer>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

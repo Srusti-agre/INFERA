@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Imposter — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #080c12;
+      --surface:   #0d1420;
+      --border:    #1a2535;
+      --accent:    #00e5b0;
+      --accent2:   #ff3c6e;
+      --accent3:   #4d8eff;
+      --text:      #e2e8f0;
+      --muted:     #5a7090;
+      --danger:    #ff3c6e;
+      --safe:      #00e5b0;
+      --warn:      #ffb020;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Scanline overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,229,176,0.015) 2px,
+        rgba(0,229,176,0.015) 4px
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── Nav ── */
+    nav {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+    }
+    .nav-logo span { color: var(--text); }
+    .nav-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 6px;
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    /* ── Header ── */
+    .page-header {
+      padding: 48px 0 36px;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-header h1 {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .page-header h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .page-header p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* ── Stat cards ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      padding: 32px 0;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .stat-card:hover { border-color: var(--accent); }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .stat-card.total::after  { background: var(--accent3); }
+    .stat-card.fake::after   { background: var(--danger); }
+    .stat-card.real::after   { background: var(--safe); }
+    .stat-card.rate::after   { background: var(--warn); }
+
+    .stat-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+    .stat-value {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .stat-card.total .stat-value { color: var(--accent3); }
+    .stat-card.fake  .stat-value { color: var(--danger); }
+    .stat-card.real  .stat-value { color: var(--safe); }
+    .stat-card.rate  .stat-value { color: var(--warn); }
+
+    /* ── Platform bars ── */
+    .section { padding: 0 0 36px; }
+    .section-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .platform-bars { display: flex; flex-direction: column; gap: 10px; }
+    .platform-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .platform-name {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--text);
+      width: 90px;
+      flex-shrink: 0;
+    }
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent3), var(--accent));
+      border-radius: 4px;
+      transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    }
+    .bar-count {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      width: 30px;
+      text-align: right;
+    }
+
+    /* ── Table ── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .table-header h3 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .refresh-btn {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      background: none;
+      border: 1px solid var(--accent);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .refresh-btn:hover { background: var(--accent); color: var(--bg); }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 12px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+    tbody td {
+      padding: 14px 20px;
+      font-size: 13px;
+    }
+
+    .platform-badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(77,142,255,0.12);
+      color: var(--accent3);
+      border: 1px solid rgba(77,142,255,0.2);
+    }
+
+    .verdict {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+    .verdict.fake {
+      background: rgba(255,60,110,0.12);
+      color: var(--danger);
+      border: 1px solid rgba(255,60,110,0.25);
+    }
+    .verdict.real {
+      background: rgba(0,229,176,0.1);
+      color: var(--safe);
+      border: 1px solid rgba(0,229,176,0.2);
+    }
+    .verdict-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .risk-badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .risk-badge.High   { background: rgba(255,60,110,0.12); color: var(--danger); }
+    .risk-badge.Medium { background: rgba(255,176,32,0.12);  color: var(--warn); }
+    .risk-badge.Low    { background: rgba(0,229,176,0.1);    color: var(--safe); }
+
+    .confidence-bar {
+      width: 80px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .confidence-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0;
+      margin-top: 16px;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-inner p {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <div class="nav-logo">IMP<span>OSTER</span></div>
+    <div class="nav-tag"><span class="live-dot"></span>Live Dashboard</div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <div class="page-header">
+    <h1>Fake Profile <em>Intelligence</em></h1>
+    <p id="last-updated">// Loading stats…</p>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="stats-grid">
+    <div class="stat-card total">
+      <div class="stat-label">Total Scans</div>
+      <div class="stat-value" id="stat-total">—</div>
+    </div>
+    <div class="stat-card fake">
+      <div class="stat-label">Fake Detected</div>
+      <div class="stat-value" id="stat-fake">—</div>
+    </div>
+    <div class="stat-card real">
+      <div class="stat-label">Real Accounts</div>
+      <div class="stat-value" id="stat-real">—</div>
+    </div>
+    <div class="stat-card rate">
+      <div class="stat-label">Fake Rate</div>
+      <div class="stat-value" id="stat-rate">—</div>
+    </div>
+  </div>
+
+  <!-- Platform breakdown -->
+  <div class="section">
+    <div class="section-title">Platform Breakdown</div>
+    <div class="platform-bars" id="platform-bars">
+      <div class="loading">Loading…</div>
+    </div>
+  </div>
+
+  <!-- Scans table -->
+  <div class="section">
+    <div class="section-title">Recent Scans</div>
+    <div class="table-wrap">
+      <div class="table-header">
+        <h3>Scan History</h3>
+        <button class="refresh-btn" onclick="loadAll()">↻ Refresh</button>
+      </div>
+      <div id="table-body">
+        <div class="loading">Fetching scans…</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="wrap footer-inner">
+    <p>Imposter © 2025 — Fake Profile Detection System</p>
+    <p id="footer-count"></p>
+  </div>
+</footer>
+
+<script>
+  const API_BASE = '';
+
+  async function loadStats() {
+    try {
+      const res = await fetch(`${API_BASE}/api/stats/`);
+      const d   = await res.json();
+
+      document.getElementById('stat-total').textContent = d.total ?? 0;
+      document.getElementById('stat-fake').textContent  = d.fake  ?? 0;
+      document.getElementById('stat-real').textContent  = d.real  ?? 0;
+      const rate = d.total ? Math.round((d.fake / d.total) * 100) : 0;
+      document.getElementById('stat-rate').textContent  = rate + '%';
+      document.getElementById('last-updated').textContent =
+        `// Last updated: ${new Date().toLocaleTimeString()}`;
+
+      // Platform bars
+      const bars     = document.getElementById('platform-bars');
+      const platforms = d.platforms ?? {};
+      const maxVal   = Math.max(1, ...Object.values(platforms));
+
+      if (Object.keys(platforms).length === 0) {
+        bars.innerHTML = '<div class="loading">No data yet</div>';
+        return;
+      }
+
+      bars.innerHTML = Object.entries(platforms)
+        .sort((a, b) => b[1] - a[1])
+        .map(([name, count]) => `
+          <div class="platform-row">
+            <span class="platform-name">${name}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${Math.round((count/maxVal)*100)}%"></div>
+            </div>
+            <span class="bar-count">${count}</span>
+          </div>
+        `).join('');
+
+    } catch (e) {
+      document.getElementById('last-updated').textContent = '// API unavailable — run Django server';
+    }
+  }
+
+  async function loadScans() {
+    try {
+      const res  = await fetch(`${API_BASE}/api/scans/?limit=20`);
+      const rows = await res.json();
+      const body = document.getElementById('table-body');
+
+      if (!rows.length) {
+        body.innerHTML = '<div class="empty-state">No scans yet. Use the Chrome extension to analyse profiles.</div>';
+        return;
+      }
+
+      body.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Platform</th>
+              <th>Verdict</th>
+              <th>Risk</th>
+              <th>Confidence</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(row => {
+              const r       = row.result ?? {};
+              const isFake  = r.is_fake;
+              const conf    = Math.round((r.confidence ?? 0) * 100);
+              const ts      = row.timestamp
+                ? new Date(row.timestamp).toLocaleString()
+                : '—';
+              return `
+                <tr>
+                  <td><strong>@${row.username ?? '—'}</strong></td>
+                  <td><span class="platform-badge">${row.platform ?? '—'}</span></td>
+                  <td>
+                    <span class="verdict ${isFake ? 'fake' : 'real'}">
+                      <span class="verdict-dot"></span>
+                      ${isFake ? 'FAKE' : 'REAL'}
+                    </span>
+                  </td>
+                  <td><span class="risk-badge ${r.risk_level ?? 'Low'}">${r.risk_level ?? '—'}</span></td>
+                  <td>
+                    <span class="confidence-bar">
+                      <span class="confidence-fill" style="width:${conf}%"></span>
+                    </span>
+                    ${conf}%
+                  </td>
+                  <td style="color:var(--muted);font-family:'Space Mono',monospace;font-size:12px">${ts}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+      document.getElementById('footer-count').textContent = `${rows.length} scans loaded`;
+
+    } catch (e) {
+      document.getElementById('table-body').innerHTML =
+        '<div class="empty-state">Could not load scans — is Django running?</div>';
+    }
+  }
+
+  function loadAll() {
+    loadStats();
+    loadScans();
+  }
+
+  loadAll();
+  setInterval(loadAll, 30000); // auto-refresh every 30s
+</script>
+
+</body>
+</html>

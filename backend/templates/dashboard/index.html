@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Infera — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #080c12;
+      --surface: #0d1420;
+      --border:  #1a2535;
+      --accent:  #00e5b0;
+      --danger:  #ff3c6e;
+      --warn:    #ffb020;
+      --info:    #4d8eff;
+      --text:    #e2e8f0;
+      --muted:   #4a6580;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,229,176,0.015) 2px, rgba(0,229,176,0.015) 4px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    nav { border-bottom: 1px solid var(--border); padding: 18px 0; }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; letter-spacing: 0.15em; color: var(--accent); }
+    .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 6px; animation: blink 2s ease-in-out infinite; }
+    .nav-tag { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    /* Header */
+    .page-header { padding: 40px 0 32px; border-bottom: 1px solid var(--border); }
+    .page-header h1 { font-size: 32px; font-weight: 700; }
+    .page-header h1 em { font-style: normal; color: var(--accent); }
+    .page-header p { margin-top: 6px; color: var(--muted); font-family: 'Space Mono', monospace; font-size: 13px; }
+
+    /* Layout */
+    .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 32px 0; }
+    @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+
+    /* Cards */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .card-header h3 { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+    .card-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .card-body { padding: 20px; }
+
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    select option { background: var(--surface); }
+
+    .analyse-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      background: var(--accent);
+      color: #080c12;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .analyse-btn:hover { background: #00ffcc; transform: translateY(-1px); }
+    .analyse-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+    /* Result */
+    .result-zone { min-height: 300px; display: flex; flex-direction: column; gap: 14px; }
+
+    .result-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      text-align: center;
+    }
+    .result-empty svg { opacity: 0.3; }
+
+    .verdict-card {
+      border-radius: 10px;
+      padding: 24px;
+      text-align: center;
+      border: 1px solid;
+    }
+    .verdict-card.fake { background: rgba(255,60,110,0.06); border-color: rgba(255,60,110,0.3); }
+    .verdict-card.real { background: rgba(0,229,176,0.05); border-color: rgba(0,229,176,0.25); }
+    .verdict-icon { font-size: 36px; margin-bottom: 8px; }
+    .verdict-label { font-family: 'Space Mono', monospace; font-size: 24px; font-weight: 700; letter-spacing: 0.1em; }
+    .verdict-card.fake .verdict-label { color: var(--danger); }
+    .verdict-card.real .verdict-label { color: var(--accent); }
+    .verdict-sub { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .metric-row { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+    .metric-label { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-value { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; }
+
+    .risk-badge { padding: 4px 14px; border-radius: 20px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; }
+    .risk-badge.High   { background: rgba(255,60,110,0.12); color: var(--danger); border: 1px solid rgba(255,60,110,0.3); }
+    .risk-badge.Medium { background: rgba(255,176,32,0.12); color: var(--warn);   border: 1px solid rgba(255,176,32,0.3); }
+    .risk-badge.Low    { background: rgba(0,229,176,0.08);  color: var(--accent); border: 1px solid rgba(0,229,176,0.2); }
+
+    .conf-block { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+    .conf-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .conf-title { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .conf-pct { font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; color: var(--accent); }
+    .conf-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .conf-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--info), var(--accent)); transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+
+    /* Stats row */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 0 0 32px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; position: relative; overflow: hidden; }
+    .stat-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+    .stat-card.total::after { background: var(--info); }
+    .stat-card.fake::after  { background: var(--danger); }
+    .stat-card.real::after  { background: var(--accent); }
+    .stat-card.rate::after  { background: var(--warn); }
+    .stat-label { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+    .stat-value { font-size: 36px; font-weight: 700; line-height: 1; }
+    .stat-card.total .stat-value { color: var(--info); }
+    .stat-card.fake  .stat-value { color: var(--danger); }
+    .stat-card.real  .stat-value { color: var(--accent); }
+    .stat-card.rate  .stat-value { color: var(--warn); }
+
+    /* Recent scans */
+    .scans-section { padding: 0 0 40px; }
+    .section-title { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+    tbody td { padding: 12px 20px; font-size: 13px; font-family: 'Space Mono', monospace; }
+
+    .platform-badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: rgba(77,142,255,0.12); color: var(--info); border: 1px solid rgba(77,142,255,0.2); }
+    .verdict { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+    .verdict.fake { background: rgba(255,60,110,0.12); color: var(--danger); border: 1px solid rgba(255,60,110,0.25); }
+    .verdict.real { background: rgba(0,229,176,0.1); color: var(--accent); border: 1px solid rgba(0,229,176,0.2); }
+    .verdict-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .empty-state { text-align: center; padding: 40px; color: var(--muted); font-family: 'Space Mono', monospace; font-size: 12px; }
+
+    footer { border-top: 1px solid var(--border); padding: 20px 0; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; }
+    .footer-inner p { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
+
+    .loading-spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; margin-right: 8px; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <div class="nav-logo">INFERA</div>
+    <div class="nav-tag"><span class="live-dot"></span>Fake Profile Detector</div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <div class="page-header">
+    <h1>Profile <em>Analysis</em> Dashboard</h1>
+    <p>// Enter profile parameters to detect fake accounts</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row" style="margin-top:28px;">
+    <div class="stat-card total"><div class="stat-label">Total Scans</div><div class="stat-value" id="stat-total">—</div></div>
+    <div class="stat-card fake"><div class="stat-label">Fake Detected</div><div class="stat-value" id="stat-fake">—</div></div>
+    <div class="stat-card real"><div class="stat-label">Real Accounts</div><div class="stat-value" id="stat-real">—</div></div>
+    <div class="stat-card rate"><div class="stat-label">Fake Rate</div><div class="stat-value" id="stat-rate">—</div></div>
+  </div>
+
+  <!-- Main grid: Form + Result -->
+  <div class="main-grid">
+
+    <!-- Form -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-dot"></div>
+        <h3>Profile Parameters</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+
+          <div class="form-group full">
+            <label>Platform</label>
+            <select id="platform">
+              <option value="instagram">Instagram</option>
+              <option value="twitter">Twitter / X</option>
+              <option value="facebook">Facebook</option>
+              <option value="linkedin">LinkedIn</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="e.g. john_doe"/>
+          </div>
+
+          <div class="form-group">
+            <label>Followers</label>
+            <input type="number" id="follower_count" placeholder="e.g. 1500" min="0"/>
+          </div>
+
+          <div class="form-group">
+            <label>Following</label>
+            <input type="number" id="following_count" placeholder="e.g. 300" min="0"/>
+          </div>
+
+          <div class="form-group">
+            <label>Account Age (days)</label>
+            <input type="number" id="account_age_days" placeholder="e.g. 365" min="0"/>
+          </div>
+
+          <div class="form-group">
+            <label>Total Posts</label>
+            <input type="number" id="total_posts" placeholder="e.g. 50" min="0"/>
+          </div>
+
+          <div class="form-group">
+            <label>Posts Per Week</label>
+            <input type="number" id="posts_per_week" placeholder="e.g. 3.5" step="0.1" min="0"/>
+          </div>
+
+          <div class="form-group">
+            <label>Engagement Rate (0-1)</label>
+            <input type="number" id="engagement_rate" placeholder="e.g. 0.05" step="0.01" min="0" max="1"/>
+          </div>
+
+          <div class="form-group">
+            <label>Has Profile Picture?</label>
+            <select id="has_profile_picture">
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Has Bio?</label>
+            <select id="has_bio">
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Bio Length (chars)</label>
+            <input type="number" id="bio_length" placeholder="e.g. 80" min="0"/>
+          </div>
+
+          <div class="form-group">
+            <label>URL in Bio?</label>
+            <select id="url_in_bio">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Spam Keyword Score (0-1)</label>
+            <input type="number" id="spam_keyword_score" placeholder="e.g. 0.1" step="0.01" min="0" max="1"/>
+          </div>
+
+          <div class="form-group">
+            <label>Avg Caption Length</label>
+            <input type="number" id="avg_caption_length" placeholder="e.g. 120" min="0"/>
+          </div>
+
+        </div>
+
+        <button class="analyse-btn" id="analyse-btn" onclick="analyseProfile()">
+          Analyse Profile
+        </button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-dot" style="background:var(--info)"></div>
+        <h3>Detection Result</h3>
+      </div>
+      <div class="card-body">
+        <div class="result-zone" id="result-zone">
+          <div class="result-empty">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="22" stroke="#00e5b0" stroke-width="1.5"/>
+              <path d="M16 24.5L21 30L32 18" stroke="#00e5b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p>Fill in the profile parameters<br>and click Analyse Profile</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Recent Scans -->
+  <div class="scans-section">
+    <div class="section-title">Recent Scans</div>
+    <div class="table-wrap">
+      <div id="scans-body"><div class="empty-state">No scans yet — analyse a profile above!</div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="wrap footer-inner">
+    <p>Imposter © 2025 — Fake Profile Detection</p>
+    <p id="footer-info"></p>
+  </div>
+</footer>
+
+<script>
+  const API = 'http://127.0.0.1:8000';
+
+  async function analyseProfile() {
+    const btn      = document.getElementById('analyse-btn');
+    const zone     = document.getElementById('result-zone');
+    const platform = document.getElementById('platform').value;
+    const username = document.getElementById('username').value.trim() || 'manual_entry';
+
+    const profileData = {
+      follower_count:      parseFloat(document.getElementById('follower_count').value)      || 0,
+      following_count:     parseFloat(document.getElementById('following_count').value)     || 0,
+      account_age_days:    parseFloat(document.getElementById('account_age_days').value)    || 0,
+      total_posts:         parseFloat(document.getElementById('total_posts').value)         || 0,
+      posts_per_week:      parseFloat(document.getElementById('posts_per_week').value)      || 0,
+      engagement_rate:     parseFloat(document.getElementById('engagement_rate').value)     || 0,
+      has_profile_picture: parseInt(document.getElementById('has_profile_picture').value)   || 0,
+      has_bio:             parseInt(document.getElementById('has_bio').value)               || 0,
+      bio_length:          parseFloat(document.getElementById('bio_length').value)          || 0,
+      url_in_bio:          parseInt(document.getElementById('url_in_bio').value)            || 0,
+      spam_keyword_score:  parseFloat(document.getElementById('spam_keyword_score').value)  || 0,
+      avg_caption_length:  parseFloat(document.getElementById('avg_caption_length').value)  || 0,
+    };
+
+    // Show loading
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-spinner"></span>Analysing…';
+    zone.innerHTML = `<div class="result-empty"><span class="loading-spinner" style="width:32px;height:32px;border-width:3px"></span><p>Running ML analysis…</p></div>`;
+
+    try {
+      const res = await fetch(`${API}/api/analyse/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ platform, username, profile_data: profileData })
+      });
+
+      if (!res.ok) throw new Error(`Server error: ${res.status}`);
+      const data = await res.json();
+      renderResult(data.prediction, username, platform);
+      loadStats();
+      loadScans();
+
+    } catch (err) {
+      zone.innerHTML = `
+        <div class="result-empty" style="color:var(--danger)">
+          <p>Error: ${err.message}<br><br>Make sure Django is running at<br>http://127.0.0.1:8000</p>
+        </div>`;
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Analyse Profile';
+    }
+  }
+
+  function renderResult(p, username, platform) {
+    const isFake = p.is_fake;
+    const conf   = Math.round((p.confidence || 0) * 100);
+    const risk   = p.risk_level || 'Low';
+
+    document.getElementById('result-zone').innerHTML = `
+      <div class="verdict-card ${isFake ? 'fake' : 'real'}">
+        <div class="verdict-icon">${isFake ? '⚠' : '✓'}</div>
+        <div class="verdict-label">${isFake ? 'FAKE ACCOUNT' : 'REAL ACCOUNT'}</div>
+        <div class="verdict-sub">@${username} on ${platform}</div>
+        <div class="verdict-sub" style="margin-top:4px">
+          ${isFake
+            ? Math.round((p.fake_probability||0)*100) + '% probability of being fake'
+            : Math.round((p.real_probability||0)*100) + '% probability of being real'}
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <span class="metric-label">Risk Level</span>
+        <span class="risk-badge ${risk}">${risk.toUpperCase()}</span>
+      </div>
+
+      <div class="conf-block">
+        <div class="conf-header">
+          <span class="conf-title">Model Confidence</span>
+          <span class="conf-pct">${conf}%</span>
+        </div>
+        <div class="conf-track">
+          <div class="conf-fill" id="conf-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <span class="metric-label">Fake Probability</span>
+        <span class="metric-value" style="color:var(--danger)">${Math.round((p.fake_probability||0)*100)}%</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Real Probability</span>
+        <span class="metric-value" style="color:var(--accent)">${Math.round((p.real_probability||0)*100)}%</span>
+      </div>
+    `;
+
+    setTimeout(() => {
+      const bar = document.getElementById('conf-bar');
+      if (bar) bar.style.width = conf + '%';
+    }, 50);
+  }
+
+  async function loadStats() {
+    try {
+      const res = await fetch(`${API}/api/stats/`);
+      const d   = await res.json();
+      document.getElementById('stat-total').textContent = d.total ?? 0;
+      document.getElementById('stat-fake').textContent  = d.fake  ?? 0;
+      document.getElementById('stat-real').textContent  = d.real  ?? 0;
+      const rate = d.total ? Math.round((d.fake / d.total) * 100) : 0;
+      document.getElementById('stat-rate').textContent  = rate + '%';
+    } catch(e) {
+      ['stat-total','stat-fake','stat-real','stat-rate'].forEach(id => {
+        document.getElementById(id).textContent = '0';
+      });
+    }
+  }
+
+  async function loadScans() {
+    try {
+      const res  = await fetch(`${API}/api/scans/?limit=10`);
+      const rows = await res.json();
+      const body = document.getElementById('scans-body');
+
+      if (!rows.length) {
+        body.innerHTML = '<div class="empty-state">No scans yet — analyse a profile above!</div>';
+        return;
+      }
+
+      body.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th><th>Platform</th><th>Verdict</th>
+              <th>Risk</th><th>Confidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(row => {
+              const r      = row.result ?? {};
+              const isFake = r.is_fake;
+              const conf   = Math.round((r.confidence ?? 0) * 100);
+              return `
+                <tr>
+                  <td>@${row.username ?? '—'}</td>
+                  <td><span class="platform-badge">${row.platform ?? '—'}</span></td>
+                  <td>
+                    <span class="verdict ${isFake ? 'fake' : 'real'}">
+                      <span class="verdict-dot"></span>
+                      ${isFake ? 'FAKE' : 'REAL'}
+                    </span>
+                  </td>
+                  <td><span class="risk-badge ${r.risk_level ?? 'Low'}">${r.risk_level ?? '—'}</span></td>
+                  <td style="color:var(--accent)">${conf}%</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    } catch(e) {}
+  }
+
+  loadStats();
+  loadScans();
+  setInterval(() => { loadStats(); loadScans(); }, 30000);
+</script>
+
+</body>
+</html>
